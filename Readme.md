@@ -31818,3 +31818,30 @@ What service networking stop actually affects
 • Future reboots or manual ifup/ifdown calls: Stopping it once does not uninstall it or prevent NetworkManager from keeping your current connection alive, though running both at the same time on the same interfaces can sometimes cause conflicts. [1] (https://unix.stackexchange.com/questions/56946/why-do-i-have-to-restart-networkmanager-service-all-the-time), [2] (https://serverfault.com/questions/429014/what-is-the-relation-between-networkmanager-and-network-service-in-fedora-rhel-c)
 Users on ServerFault agree that running competing network services can cause conflicts, while users on r/linux note that NetworkManager handles desktop connections, Wi-Fi, and routing directly. [1] (https://www.reddit.com/r/linux/comments/36p3hv/why_you_shouldnt_hate_and_disable_networkmanager/), [2] (https://serverfault.com/questions/429014/what-is-the-relation-between-networkmanager-and-network-service-in-fedora-rhel-c)
 If you want to check what is currently managing your connection, share your Linux distribution and the output of nmcli device status or ip addr.
+
+##show or hide parrot home desktop icons
+To hide all desktop icons in Parrot Home Edition (which uses the MATE desktop environment by default), run gsettings set org.mate.background show-desktop-icons false in your terminal. [1] (https://www.addictivetips.com/ubuntu-linux-tips/hide-desktop-icons-linux/)
+
+How to Hide or Restore Icons via Terminal
+
+• Hide all desktop icons. Open the terminal (without sudo) and run:bash
+gsettings set org.mate.background show-desktop-icons false
+Use code with caution.
+• Bring the icons back. Run the same command with true at the end: [1] (https://www.addictivetips.com/ubuntu-linux-tips/hide-desktop-icons-linux/)
+bash
+gsettings set org.mate.background show-desktop-icons true
+Use code with caution.
+
+Important Note & Alternatives
+
+• Right-click menu impact. Disabling show-desktop-icons stops the Caja file manager from drawing the desktop, which also disables right-clicking directly on your wallpaper.
+• Hide only system icons (keep right-click working). If you still want to right-click the desktop and store regular files there, hide only the default system icons instead:bash
+gsettings set org.mate.caja.desktop computer-icon-visible false
+gsettings set org.mate.caja.desktop home-icon-visible false
+gsettings set org.mate.caja.desktop trash-icon-visible false
+gsettings set org.mate.caja.desktop network-icon-visible false
+gsettings set org.mate.caja.desktop volumes-visible false
+Use code with caution.
+• Use a GUI toggle. If you prefer a graphical menu later, you can install MATE Tweak (sudo apt install mate-tweak), then open it from System > Control Center > MATE Tweak > Desktop to toggle individual or all desktop icons. [1] (https://mydayswithlinux.wordpress.com/2015/08/12/how-to-hide-desktop-icons-in-mate/), [2] (https://fostips.com/install-mate-tweak-debian-12/)
+(Note: If you installed the KDE Plasma or Xfce edition of Parrot Home instead of the default MATE edition, the terminal commands will be different.)
+If the command returns a "No such schema" error, let me know which desktop environment you are using (such as KDE Plasma or Xfce) so I can give you the exact command for your setup.
