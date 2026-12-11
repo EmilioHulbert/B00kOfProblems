@@ -31845,3 +31845,6 @@ Use code with caution.
 • Use a GUI toggle. If you prefer a graphical menu later, you can install MATE Tweak (sudo apt install mate-tweak), then open it from System > Control Center > MATE Tweak > Desktop to toggle individual or all desktop icons. [1] (https://mydayswithlinux.wordpress.com/2015/08/12/how-to-hide-desktop-icons-in-mate/), [2] (https://fostips.com/install-mate-tweak-debian-12/)
 (Note: If you installed the KDE Plasma or Xfce edition of Parrot Home instead of the default MATE edition, the terminal commands will be different.)
 If the command returns a "No such schema" error, let me know which desktop environment you are using (such as KDE Plasma or Xfce) so I can give you the exact command for your setup.
+
+##changing default user shell
+chsh -s /usr/bin/bash remac
