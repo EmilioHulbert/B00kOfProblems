@@ -601,7 +601,8 @@ sudo mkdir -p /usr/local/share/mime/packages
 
 ## set timezone on parrot
 `timedatectl set-timezone Africa/Nairobi`
-
+and to simply see current timezone you do
+timedatectl
 
 
 ## Django web hacking course
