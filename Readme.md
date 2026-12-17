@@ -31849,3 +31849,34 @@ If the command returns a "No such schema" error, let me know which desktop envir
 
 ##changing default user shell
 chsh -s /usr/bin/bash remac
+
+
+##live wallpaper links
+https://moewalls.com/abstract/intel-and-nvidia-theme-live-wallpaper/
+https://moewalls.com/abstract/abstract-neon-balls-live-wallpaper/
+https://moewalls.com/abstract/pieces-of-universe-live-wallpaper/
+https://moewalls.com/abstract/razer-prism-live-wallpaper/
+https://moewalls.com/abstract/absthttps://moewalls.com/abstract/intel-and-nvidia-theme-live-wallpaper/
+https://moewalls.com/abstract/abstract-neon-balls-live-wallpaper/
+https://moewalls.com/abstract/pieces-of-universe-live-wallpaper/
+https://moewalls.com/abstract/razer-prism-live-wallpaper/
+https://moewalls.com/abstract/abstract-colorful-lines-live-wallpaper/
+https://moewalls.com/abstract/glowing-blue-haxagon-live-wallpaper/
+https://moewalls.com/abstract/neon-hexagon-magma-live-wallpaper/
+https://moewalls.com/abstract/nvidia-geforce-rtx-live-wallpaper/
+https://moewalls.com/abstract/neon-flowers-live-wallpaper/
+https://moewalls.com/abstract/dragons-gaze-live-wallpaper/
+https://moewalls.com/abstract/abstract-planet-ring-live-wallpaper/
+https://moewalls.com/abstract/matrix-patterns-orbits-live-wallpaper/
+https://moewalls.com/abstract/crimson-bonsai-minimalist-live-wallpaper/ract-colorful-lines-live-wallpaper/
+https://moewalls.com/abstract/glowing-blue-haxagon-live-wallpaper/
+https://moewalls.com/abstract/neon-hexagon-magma-live-wallpaper/
+https://moewalls.com/abstract/nvidia-geforce-rtx-live-wallpaper/
+https://moewalls.com/abstract/neon-flowers-live-wallpaper/
+https://moewalls.com/abstract/dragons-gaze-live-wallpaper/
+https://moewalls.com/abstract/abstract-planet-ring-live-wallpaper/
+https://moewalls.com/abstract/matrix-patterns-orbits-live-wallpaper/
+https://moewalls.com/abstract/crimson-bonsai-minimalist-live-wallpaper/
+https://moewalls.com/fantasy/katana-blade-sakura-live-wallpaper/
+https://moewalls.com/fantasy/celestial-gaze-cosmic-iris-with-galactic-pupils-live-wallpaper/
+https://moewalls.com/fantasy/purple-tree-at-sunset-live-wallpaper/
