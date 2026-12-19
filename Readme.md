@@ -31880,3 +31880,6 @@ https://moewalls.com/abstract/crimson-bonsai-minimalist-live-wallpaper/
 https://moewalls.com/fantasy/katana-blade-sakura-live-wallpaper/
 https://moewalls.com/fantasy/celestial-gaze-cosmic-iris-with-galactic-pupils-live-wallpaper/
 https://moewalls.com/fantasy/purple-tree-at-sunset-live-wallpaper/
+
+#nginx installation
+apt install nginx nginx-common nginx-core
