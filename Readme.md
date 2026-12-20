@@ -31902,3 +31902,31 @@ What Each Line Does
 • rm ...: Cleans up the corrupted backup once you verify history looks normal.
 (Note: If strings complains or drops lines you want to keep, you can use tr -d '\000' < /root/.bash_history_bad > /root/.bash_history instead, which simply deletes null bytes while keeping everything else intact.)
 If you run into any other post-reset filesystem errors (like Btrfs mount warnings or dpkg lock issues), let me know and I can help clear them up.
+##sqlite selecting users from db
+To select users from the SQLite prompt, first list the tables to confirm the exact table name, then run a standard SELECT query ending with a semicolon (;).
+
+1. Find the exact table name
+
+At the sqlite> prompt, run:
+sql
+.tables
+Use code with caution.
+(Note: Dot-commands like .tables do not use a semicolon.)
+
+2. Query the users table
+
+Once you see the table name (for example, users or user), run:
+sql
+SELECT * FROM users;
+Use code with caution.
+
+Helpful formatting commands (optional)
+
+If the output looks cramped or hard to read in the terminal, run these before your SELECT query:
+sql
+.headers on
+.mode column
+SELECT * FROM users;
+Use code with caution.
+To exit the SQLite prompt when you are done, type .quit or press Ctrl + D.
+If you paste the output of .tables or .schema users, I can help you filter for specific columns or user records.
