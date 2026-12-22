@@ -31930,3 +31930,26 @@ SELECT * FROM users;
 Use code with caution.
 To exit the SQLite prompt when you are done, type .quit or press Ctrl + D.
 If you paste the output of .tables or .schema users, I can help you filter for specific columns or user records.
+
+#manual time set in linux server
+To change the system date manually, you must temporarily disable the active NTP service so it doesn't immediately overwrite your manual change, and then re-enable it afterward to sync back automatically.
+
+1. Set the Date Manually to December 25th
+
+Run the following two commands in order:
+bash
+timedatectl set-ntp false
+timedatectl set-time "2026-12-25 21:55:54"
+Use code with caution.
+(Note: You can replace 21:55:54 with whatever specific time of day you need, or omit the time completely to set it to 00:00:00.)
+Verify the change by running timedatectl. You should see System clock synchronized: no and NTP service: inactive.
+
+2. Revert Back to the Original Automatic Time
+
+Once you are finished testing, re-enable NTP. Your system will automatically fetch the accurate time from the internet and restore your previous state:
+bash
+timedatectl set-ntp true
+Use code with caution.
+Give it a few seconds, then run timedatectl again to confirm System clock synchronized: yes and NTP service: active.
+Quick Caveat: Changing the system clock into the future can temporarily break SSL/TLS certificate validation (causing curl, apt, or API requests to fail) and skew timestamps on new logs or database entries until you revert it.
+Are you testing a cron job, backup script, or SSL expiration? If you share what you're testing, I can show you how to fake the time for a single command using faketime without affecting the whole server.
