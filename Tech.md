@@ -31952,4 +31952,4 @@ timedatectl set-ntp true
 Use code with caution.
 Give it a few seconds, then run timedatectl again to confirm System clock synchronized: yes and NTP service: active.
 Quick Caveat: Changing the system clock into the future can temporarily break SSL/TLS certificate validation (causing curl, apt, or API requests to fail) and skew timestamps on new logs or database entries until you revert it.
-Are you testing a cron job, backup script, or SSL expiration? If you share what you're testing, I can show you how to fake the time for a single command using faketime without affecting the whole server.
+
