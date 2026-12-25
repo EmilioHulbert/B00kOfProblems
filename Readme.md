@@ -31976,3 +31976,133 @@ Inside an Active Screen Session
 
 • Close the entire current session and all its windows. Press Ctrl + a, release, then type :quit and press Enter. [1] (https://gist.github.com/jctosta/af918e1618682638aa82)
 If you're hitting a permission error, seeing "Dead" sessions in screen -ls, or working on a specific OS (like Solaris/BSD where pkill behaves differently), let me know and I can give you the exact cleanup command.
+
+I see the current daily_learn.py script you're running on your server.
+Since origin.pull() and origin.push() don't currently handle merge conflicts or simultaneous updates from another machine/workflow, you can update update_git() with a retry loop that rebases and auto-resolves Daily-learn.txt conflicts.
+
+Updated update_git() Implementation
+
+Replace your existing update_git() function (and add import time at the top) with this resilient version:
+python
+import time  # Add this with your other imports
+
+def resolve_conflict(repo, file_path, new_content):
+    """Combines remote changes with local content when a rebase conflict occurs."""
+    # Accept remote version cleanly first
+    repo.git.checkout("--theirs", FILE_NAME)
+    with open(file_path, "r") as f:
+        remote_text = f.read().rstrip()
+
+    # Re-append today's new log entry to the end
+    with open(file_path, "w") as f:
+        f.write(remote_text + "\n\n" + new_content + "\n\n")
+
+    repo.git.add(FILE_NAME)
+    repo.git.rebase("--continue")
+
+
+def update_git(max_retries=3):
+    repo = git.Repo(REPO_PATH)
+    file_path = os.path.join(REPO_PATH, FILE_NAME)
+
+    # Fetch content once before starting the git retry loop
+    content = fetch_content()
+
+    for attempt in range(1, max_retries + 1):
+        try:
+            origin = repo.remotes.origin
+            origin.fetch()
+
+            # Sync with remote before writing
+            try:
+                repo.git.pull("--rebase", "origin", repo.active_branch.name)
+            except git.exc.GitCommandError:
+                logging.warning("Conflict during initial pull --rebase; resolving.")
+                resolve_conflict(repo, file_path, content)
+
+            # Append today's content if not already written during conflict recovery
+            with open(file_path, "r") as f:
+                existing = f.read()
+            if content.strip() not in existing:
+                with open(file_path, "a") as f:
+                    f.write(content + "\n\n")
+
+            # Stage and commit if there are changes
+            if repo.is_dirty(untracked_files=True):
+                repo.git.add(FILE_NAME)
+                commit_msg = f"Daily auto-commit: {datetime.now().strftime('%Y-%m-%d')}"
+                repo.index.commit(commit_msg)
+
+            # Push with rebase-on-reject handling for simultaneous commits
+            try:
+                origin.push()
+                logging.info("Git pull and push successful.")
+                send_email(content)
+                return
+            except git.exc.GitCommandError as push_err:
+                logging.warning(f"Push rejected on attempt {attempt}: {push_err}. Rebasing...")
+                try:
+                    repo.git.pull("--rebase", "origin", repo.active_branch.name)
+                except git.exc.GitCommandError:
+                    resolve_conflict(repo, file_path, content)
+
+                # Retry push immediately after rebase
+                origin.push()
+                logging.info("Git push successful after rebase.")
+                send_email(content)
+                return
+
+        except Exception as e:
+            logging.error(f"Attempt {attempt}/{max_retries} failed: {e}")
+            # Clean up any stuck rebase state before retrying
+            if os.path.exists(os.path.join(REPO_PATH, ".git", "rebase-merge")):
+                repo.git.rebase("--abort")
+            if attempt < max_retries:
+                time.sleep(5 * attempt)
+
+    logging.critical("All retry attempts in update_git failed.")
+Use code with caution.
+
+Key Improvements Made
+
+• Rebase instead of merge (--rebase): Keeps your commit history linear when another machine or GitHub Action commits at the same time.
+• Automatic Conflict Resolution: If both machines append to the bottom of Daily-learn.txt simultaneously, resolve_conflict() accepts the remote file (--theirs), re-appends your new block cleanly, and continues the rebase.
+• Duplicate Guard: Checks if content.strip() not in existing so retries never append duplicate logs for the same day.
+• Backoff & Cleanup: Aborts stuck rebases and waits (5s, 10s) between retries if GitHub is briefly unreachable or locked.
+Would you like me to:
+Provide a ready-to-run shell command to safely back up and update /opt/AutoGitCommit/daily_learn.py on your VPSAdd file locking (flock) in cron so two local runs never overlapUpdate the script to mask/protect credentials in logs
+
+Yes, this script will create a green contribution square on your GitHub profile, provided the commit meets GitHub's contribution criteria.
+To ensure the square actually appears on your graph, verify these requirements on your server (/opt/AutoGitCommit):
+
+1. Matching Git Author Email
+
+GitHub only counts commits whose user.email matches a verified email address on your GitHub account. Since you are running this as root, check what Git has configured inside /opt/AutoGitCommit:
+bash
+cd /opt/AutoGitCommit
+git config user.email
+Use code with caution.
+If it outputs something like root@remacodes-vnic or is empty, set it to your verified GitHub email:
+bash
+git config user.email "emiliohulbert2017@gmail.com"
+git config user.name "Your GitHub Username"
+Use code with caution.
+
+2. Default Branch & Standalone Repository
+
+• Default Branch: Commits must be pushed to the repository's default branch (usually main or master).
+• Not a Fork: Commits made to a forked repository do not appear on your contribution graph unless they are merged into the upstream parent repository.
+
+3. Private Repository Visibility Setting
+
+If your AutoGitCommit repository is private, the green square will only show up if you have enabled private contributions on your profile:
+1. Go to your GitHub profile page.
+2. Click Contribution settings (just above the upper-right corner of your contribution graph).
+3. Check Private contributions.
+
+4. Timezone Differences
+
+GitHub timestamps contributions using UTC (or your profile's configured timezone), while your VPS uses Africa/Nairobi (EAT, UTC+3). If your cron job runs between 12:00 AM and 2:59 AM EAT, GitHub will log that green square on the previous calendar day in UTC.
+Would you like to:
+• Check your current crontab schedule and git config on the VPS to verify everything is aligned
+• Add explicit author environment variables directly inside daily_learn.py so it never relies on root's global git config
