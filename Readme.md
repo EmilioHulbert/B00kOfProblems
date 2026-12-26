@@ -32106,3 +32106,114 @@ GitHub timestamps contributions using UTC (or your profile's configured timezone
 Would you like to:
 • Check your current crontab schedule and git config on the VPS to verify everything is aligned
 • Add explicit author environment variables directly inside daily_learn.py so it never relies on root's global git config
+
+##Hermes Agent small tip
+No, you must restart the gateway or desktop app and start a new session for the plugin to take effect. [1] (https://github.com/Enchanted0911/hermes-jailbreak-kernel)
+According to the repository documentation, installing and enabling the plugin alone does not inject it into active processes: [1] (https://github.com/Enchanted0911/hermes-jailbreak-kernel)
+1. Restart Hermes: Run hermes gateway restart (or restart the Hermes Desktop app) so the agent loads the newly registered llm_request middleware and system prompt sections.
+2. Open a new session: After restarting, start a new session and run /jailbreak to confirm the kernel status, active profile, and budget usage. (Once loaded, switching modes or profiles with /jailbreak commands takes effect immediately at runtime without further restarts.) [1] (https://github.com/Enchanted0911/hermes-jailbreak-kernel)
+If you've already restarted and want help troubleshooting, let me know:
+• Which interface you're running (CLI gateway or Hermes Desktop)
+• Any errors or output from ~/.hermes/logs/agent.log or python selftest.py
+https://github.com/NousResearch/hermes-agent/blob/main/plugin-catalog/hermes-jailbreak-kernel.yaml
+https://github.com/Enchanted0911/hermes-jailbreak-kernel/blob/main/README.md
+
+#remove a docker image
+To remove a specific Docker image on Linux, use docker rmi <image_name_or_id> (or docker image rm <image_name_or_id>), documented in the Docker CLI Reference. [1] (https://docs.docker.com/reference/cli/docker/image/rm/)
+
+1. Find the Image Name or ID
+
+List your local images to get the exact REPOSITORY:TAG or IMAGE ID:
+bash
+docker images
+Use code with caution.
+
+2. Remove the Image
+
+• By name and tag:bash
+docker rmi nginx:latest
+Use code with caution.
+• By image ID (you only need the first few unique characters):bash
+docker rmi a8560b36e8b8
+Use code with caution.
+• Force removal (if an image has multiple tags or a stopped container is still referencing it):bash
+docker rmi -f <image_name_or_id>
+Use code with caution.
+
+Common Troubleshooting
+
+• Permission denied: Prepend sudo to the commands if your user is not in the docker group (sudo docker rmi ...).
+• "Image is being used by running container": Docker blocks deletion if a running container depends on the image. Stop and remove the container first: [1] (https://www.digitalocean.com/community/tutorials/how-to-remove-docker-images-containers-and-volumes), [2] (https://docs.docker.com/reference/cli/docker/image/rm/)
+bash
+docker stop <container_id> && docker rm <container_id>
+Use code with caution.
+If you're hitting a specific error message or want to clean up multiple untagged/unused images at once, share the output or details and I can give you the exact command.
+
+##clean npm cache
+Use npm cache verify (or du -sh "$(npm config get cache)") to check the size and health of your npm cache, and npm cache clean --force to clear it. [1] (https://www.geeksforgeeks.org/node-js/npm-cache-command/), [2] (https://cleanmymac.com/blog/npm-clean-cache), [3] (https://vmheaven.io/blog/guides/npm-clear-cache)
+
+1. Checking the npm Cache
+
+• Check size and integrity. Run npm cache verify to see the exact cache path, total content size, and garbage-collect any corrupted or unneeded entries.
+• Check disk usage directly. Run du -sh "$(npm config get cache)" to print the total disk space used by the cache folder (usually ~/.npm on Linux).
+• Find the cache directory. Run npm config get cache if you only need the folder path. [1] (https://www.geeksforgeeks.org/node-js/npm-cache-command/), [2] (https://stackoverflow.com/questions/55157862/npm-cache-clean-v-s-npm-cache-verify), [3] (https://vmheaven.io/blog/guides/npm-clear-cache)
+
+2. Clearing the npm Cache
+
+• Wipe the package cache. Run npm cache clean --force to delete all cached tarballs and HTTP data inside _cacache. (The --force flag is required in npm v5+ because npm manages cache corruption automatically.)
+• Clear cached npx executions. Run npm cache npx rm --force (in npm 11.2+) or remove ~/.npm/_npx if npx downloads are taking up extra space. [1] (https://cleanmymac.com/blog/npm-clean-cache), [2] (https://stackoverflow.com/questions/55157862/npm-cache-clean-v-s-npm-cache-verify), [3] (https://vmheaven.io/blog/guides/npm-clear-cache)
+
+3. Project-Level Build Artifacts
+
+If you are trying to fix a broken frontend build or free space inside a specific project folder rather than the global npm cache, clear the project's local files instead:
+• Reinstall dependencies cleanly. Delete node_modules and reinstall from your lockfile:bash
+rm -rf node_modules && npm ci
+Use code with caution.
+• Clear bundler/framework build caches. Delete local build output folders in your project root (such as .next, dist, build, or .vite) before running npm run build again.
+Are you trying to free up disk space or troubleshoot a broken build? If you share your framework or bundler (e.g., Next.js, Vite, Webpack), I can point out any hidden project-level caches to clear too.
+##rclone info
+To copy the /ALL-AI-IFRASTRUCTURE-CONFIGURATION_MORE folder from your server (root@remacodes-vnic) directly into a folder on your Google Drive, use rclone copy with a destination folder path appended to your Google Drive remote name.
+
+1. Run the rclone copy command
+
+Assuming you already have rclone installed on your server and a Google Drive remote configured (for example, named gdrive):
+bash
+rclone copy /ALL-AI-IFRASTRUCTURE-CONFIGURATION_MORE gdrive:ALL-AI-IFRASTRUCTURE-CONFIGURATION_MORE --progress
+Use code with caution.
+• copy vs. sync: copy transfers new and updated files without deleting anything on Google Drive. Use sync only if you want Google Drive to mirror the local folder (including deletions).
+• gdrive:Folder_Name: Specifying the folder name after the colon tells rclone to create that folder in the root of your Google Drive and place the contents inside it. Without the folder name, rclone dumps the contents loose into your Drive root.
+• --progress (or -P): Shows real-time transfer speed, percentage, and ETA.
+
+2. If you haven't configured rclone on this headless VM yet
+
+Because your VM (remacodes-vnic) doesn't have a web browser for Google's OAuth login, set up the remote in two quick steps:
+1. On your VM, start the interactive setup:bash
+rclone config
+Use code with caution.
+
+    • Choose n (New remote), name it gdrive, and select drive (Google Drive).
+    • Leave client_id and client_secret blank unless you created your own Google Cloud API credentials.
+    • Choose scope 1 (Full access), leave service_account_file blank, and say n to advanced config.
+    • When asked Use web browser to automatically authenticate rclone with remote?, choose n (No). It will print an rclone authorize "drive" "..." command.
+2. On your local computer (which has rclone and a browser), paste and run that rclone authorize command, log into your Google account in the browser, and paste the resulting token string back into your VM terminal.
+(Tip: If the folder contains lots of small files or Docker/build caches, adding --transfers 8 --checkers 16 or --exclude "node_modules/**" will make the upload much faster.)
+If you haven't set up the Google Drive remote on this server yet or want to exclude specific subfolders/files (like caches or virtual environments), let me know and I can give you the exact flags or headless auth steps.
+
+##virtualbox config file crash fix
+VirtualBox does not save VirtualBox.xml on a fixed timer—it only writes and rotates the backup (VirtualBox.xml-prev) when a configuration change happens or when the background VBoxSVC daemon shuts down cleanly.
+
+When VirtualBox Saves and Rotates Files
+
+• Configuration changes: Registering/removing a VM, changing global preferences, modifying host-only networks, or creating/deleting snapshots triggers a save.
+• VM state changes: Starting, pausing, saving state, or powering off a VM updates runtime metadata.
+• Clean exit of VBoxSVC: About 5 seconds after you close the last VirtualBox window or running VM, the background VBoxSVC service flushes its state to disk and exits.
+• How -prev rotation works: Right before writing a new VirtualBox.xml, VirtualBox renames the existing VirtualBox.xml to VirtualBox.xml-prev (and does the exact same thing with .vbox → .vbox-prev for individual VMs).
+
+Why It Became Empty (0 Bytes)
+
+Because VirtualBox writes VirtualBox.xml during shutdown or state changes, an unclean host shutdown, sudden power cut, full disk, or force-killing VBoxSVC mid-write truncates the new VirtualBox.xml to 0 bytes before the data finishes flushing to disk—leaving VirtualBox.xml-prev intact from the previous save.
+
+Quick Tip to Prevent It
+
+Always let VirtualBox VMs shut down or save state completely before rebooting or powering off your laptop, and make sure your home partition has free disk space so XML writes never truncate mid-flush.
+Would you like a quick one-liner backup script or cron job to automatically copy your ~/.config/VirtualBox/*.xml and .vbox files so you always have a safe snapshot?
