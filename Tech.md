@@ -32272,3 +32272,27 @@ Use code with caution.
 2. Open one more new terminal and connect via your standard port (ssh user@your-server-ip) to confirm the live service works before closing your original session.
 3. Remove the temporary firewall rule for port 2222.
 If you'd like to share which specific sshd_config settings you are changing (e.g., disabling password auth, changing ports, or adding Match rules) or your OS/cloud provider, I can check your exact config snippet for subtle lockout traps that sshd -t won't catch.
+
+##Vimrc issues and fixes
+Your /usr/share/vim/vimrc file has capitalized Vimscript commands (Runtime!, If, Endif), which Vim does not recognize because its commands are strictly lowercase (runtime!, if, endif).
+Someone or a script accidentally capitalized the first letter of each line in /usr/share/vim/vimrc (notice how filereadable on line 52 was also turned into Filereadable or caused E484).
+
+Option 1: Reinstall vim-common (Recommended)
+
+The cleanest way to restore the original system config file on Debian/Ubuntu is to reinstall the package that owns it:
+bash
+apt update && apt install --reinstall -y vim-common
+Use code with caution.
+
+Option 2: Fix the capitalization in place
+
+If you don't want to use apt, you can convert the uppercase commands back to lowercase using sed:
+bash
+cp /usr/share/vim/vimrc /usr/share/vim/vimrc.bak
+sed -i -e 's/^Runtime!/runtime!/' \
+       -e 's/^If /if /' \
+       -e 's/^Endif/endif/' \
+       -e 's/Filereadable(/filereadable(/' /usr/share/vim/vimrc
+Use code with caution.
+(Note: Line 53 E484: Can't open file /etc/vim/vimrc.local only failed because the If filereadable(...) check on line 52 threw an error instead of skipping the block when the optional file wasn't present.)
+If you still see any errors after running that, share the output of cat -n /usr/share/vim/vimrc so I can pinpoint any remaining broken lines.
