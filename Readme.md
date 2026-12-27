@@ -32217,3 +32217,58 @@ Quick Tip to Prevent It
 
 Always let VirtualBox VMs shut down or save state completely before rebooting or powering off your laptop, and make sure your home partition has free disk space so XML writes never truncate mid-flush.
 Would you like a quick one-liner backup script or cron job to automatically copy your ~/.config/VirtualBox/*.xml and .vbox files so you always have a safe snapshot?
+
+
+##local storage backup chrome extension
+https://github.com/hpp3/localstorage-backup/releases/tag/v1.0.0
+https://github.com/emiliohulbert/localstorage-backup/
+
+
+##Testing and run ssh in a controlled way to avoid getting locked out
+To safely test changes to your SSH server configuration (/etc/ssh/sshd_config) without risking a lockout, keep your current SSH session open, run sshd -t to check syntax, and launch a separate test daemon on an alternate port.
+
+1. Validate Configuration Syntax
+
+Before restarting anything or launching a test instance, check the file for syntax errors or invalid options:
+bash
+sudo sshd -t
+Use code with caution.
+• No output: The syntax is valid.
+• Error output: Fix the reported line numbers before proceeding.
+• To verify how the server evaluates effective settings (useful if you use Match blocks or Include files), run:bash
+sudo sshd -T
+Use code with caution.
+
+2. Run a Temporary Daemon on a Separate Port
+
+Instead of restarting the main SSH service, start an independent sshd process in debug mode on an unused port (e.g., 2222).
+1. Ensure the test port is allowed through your firewall (and cloud security group/NSG if testing on a cloud VM like Oracle, GCP, or Azure) temporarily:bash
+# Example for UFW
+sudo ufw allow 2222/tcp
+Use code with caution.
+2. Start the isolated sshd instance (must use the full binary path /usr/sbin/sshd):bash
+sudo /usr/sbin/sshd -d -p 2222 -f /etc/ssh/sshd_config
+Use code with caution.
+
+    • -d: Debug mode (runs in the foreground, prints detailed logs to your terminal, and exits after one connection).
+    • -p 2222: Overrides the Port directive in your config file for this test instance.
+    • -f: Explicitly points to your modified config file (you can even test a separate file like /etc/ssh/sshd_config.test before overwriting the real one).
+
+3. Test the Connection from Another Terminal
+
+Open a new terminal window on your local machine (do not close your existing working SSH session) and connect to the test port:
+bash
+ssh -v -p 2222 user@your-server-ip
+Use code with caution.
+• If the login succeeds and behaves as expected, the configuration is safe.
+• If it fails, read the verbose output in both the client terminal and the server's -d debug terminal to see the exact reason (e.g., permission issues, rejected key types, or AllowUsers restrictions).
+
+4. Apply Changes Safely
+
+Once your test passes:
+1. Reload the main SSH service while keeping your original backup terminal open:bash
+sudo systemctl reload sshd   # or 'ssh' on Debian/Ubuntu/Parrot
+Use code with caution.
+2. Open one more new terminal and connect via your standard port (ssh user@your-server-ip) to confirm the live service works before closing your original session.
+3. Remove the temporary firewall rule for port 2222.
+If you'd like to share which specific sshd_config settings you are changing (e.g., disabling password auth, changing ports, or adding Match rules) or your OS/cloud provider, I can check your exact config snippet for subtle lockout traps that sshd -t won't catch.
