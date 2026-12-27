@@ -32296,3 +32296,148 @@ sed -i -e 's/^Runtime!/runtime!/' \
 Use code with caution.
 (Note: Line 53 E484: Can't open file /etc/vim/vimrc.local only failed because the If filereadable(...) check on line 52 threw an error instead of skipping the block when the optional file wasn't present.)
 If you still see any errors after running that, share the output of cat -n /usr/share/vim/vimrc so I can pinpoint any remaining broken lines.
+
+
+
+##ssh  config test
+Yes, you can log in as root using SSH keys.
+without-password is simply the older alias for prohibit-password—OpenSSH treats them identically. It blocks password logins for root while explicitly allowing public key authentication.
+
+Quick Checklist for Key Login to Work
+
+Even with permitrootlogin without-password active, make sure these two things are in place before closing your current session:
+1. Your public key is added: Your client's public key (id_ed25519.pub or id_rsa.pub) must be inside /root/.ssh/authorized_keys.
+2. Strict permissions are set: OpenSSH ignores keys if permissions are too open (StrictModes yes is active by default):
+    • /root/.ssh must be 700 (chmod 700 /root/.ssh)
+    • /root/.ssh/authorized_keys must be 600 (chmod 600 /root/.ssh/authorized_keys)
+    • Both must be owned by root:root
+Always test logging in with your key from a new terminal window while keeping your current session open, just in case something needs tweaking.
+Would you like to verify your /root/.ssh file permissions, or help copying your public key to this server?
+
+
+##fix vim missing runtime so as to set numbers
+Your diagnostic output points to a **missing runtime / broken Vim package** (or a `vim-tiny` / incomplete install) plus the fact that **none of the `verbose set number?` checks printed `number` or `nonumber`**, which is a strong clue that Vim isn't finishing normal startup or is hitting a runtime/config error—or you are looking at a minimal build.
+
+Notice these lines in your `vim -V1` output:
+
+* `not found in 'runtimepath': "ftdetect/*.vim"`
+* `not found in 'packpath': "pack/*/start/*"`
+* `not found in 'runtimepath': "plugin/**/*.vim"`
+
+On Debian/Ubuntu, `/etc/vim/vimrc` also has `Runtime! debian.vim` and `If` / `Endif` (capitalized, which isn't valid Vimscript unless a wrapper is doing something unusual), and if `vim-runtime` is missing or broken, startup can fail or behave unexpectedly.
+
+1. **Inspect the installed vim packages:** Check package & runtime health.
+Run:
+
+```bash
+dpkg -l | grep -E 'vim|runtime'
+ls -la /usr/share/vim/ /etc/vim/
+
+```
+
+*Verification:* Confirm `vim-runtime` is installed (`ii`) and `/usr/share/vim/` contains `vim*` runtime directories rather than being empty.
+
+
+2. **Check for errors when sourcing /etc/vim/vimrc:** Test config loading directly.
+Run:
+
+```bash
+vim -u /etc/vim/vimrc -c 'messages' -c 'verbose set number?' -c 'q'
+
+```
+
+Also check the last lines of `/etc/vim/vimrc` for stray characters or encoding issues:
+
+```bash
+tail -n 10 /etc/vim/vimrc | cat -A
+
+```
+
+*Verification:* Look for any `E` error messages in `:messages` (for example, `E492: Not an editor command: If` or `E484: Can't open file`).
+
+
+3. **Reinstall vim-runtime or use ~/.vimrc:** Repair or switch editor.
+If `vim-runtime` is missing or broken:
+
+```bash
+apt-get update && apt-get install --reinstall -y vim vim-runtime
+
+```
+
+And create a clean user config so you don't depend on `/etc/vim/vimrc`:
+
+```bash
+printf 'set number\n' > ~/.vimrc
+vim -c 'verbose set number?' -c 'q'
+
+```
+
+*Verification:* `verbose set number?` outputs `number` (and `nonumber` is not shown), and opening a file with `vim` displays line numbers.
+
+
+If `vim -c 'verbose set number?' -c 'q'` still prints nothing at all (blank output), share the exact output of `vim --version | head -n 30` so we can see which features/runtime paths that binary was compiled with.
+
+##undoing a local cached github secret token
+GitHub **rejected** the push (`! [remote rejected]`), so nothing landed on the remote—you don't need to roll back anything on GitHub. Your local `development` branch just contains a committed Docker Hub token at `AI/dynamic/backup-scripts/openhands/daily-backup/.dockerhub-token` (commit `d869d5f3696d96d378e1a49a82d668f17659aa87`), and your remote URL also uses lowercase `emiliohulbert` while GitHub reports the moved repo as `EmilioHulbert`.
+
+### Fix the Blocked Push (Clean History, Not Unblock)
+
+1. **Update the remote URL to match the moved repo:** Optional, avoids redirect warnings.
+Point `origin` at the casing GitHub reported:
+
+```bash
+git remote set-url origin https://github.com/EmilioHulbert/youdemy.git
+
+```
+
+*Verification:* `git remote -v` shows `[https://github.com/EmilioHulbert/youdemy.git](https://github.com/EmilioHulbert/youdemy.git)` for fetch and push.
+
+
+2. **Remove the token file from git tracking and ignore it:** Keep local backup intact if needed.
+Untrack `.dockerhub-token` (and add it to `.gitignore` so it isn't re-added):
+
+```bash
+git rm --cached AI/dynamic/backup-scripts/openhands/daily-backup/.dockerhub-token
+printf '%s\n' '**/.dockerhub-token' >> .gitignore
+
+```
+
+*Verification:* `git status` shows the token file as deleted from the index and `.gitignore` as modified.
+
+
+3. **Rewrite the offending commit so the secret leaves Git history:** Pick one option below.
+If `d869d5f3696d96d378e1a49a82d668f17659aa87` is your **latest** commit (`HEAD`):
+
+```bash
+git add .gitignore
+git commit --amend --no-edit
+
+```
+
+If it's an **earlier** commit in `development`, drop/rewrite it with an interactive rebase (or `git filter-repo` if it spans multiple commits):
+
+```bash
+git rebase -i d869d5f3696d96d378e1a49a82d668f17659aa87~1
+
+```
+
+*Verification:* `git log --all --full-history -- '**/ .dockerhub-token'` returns no commits (or `git rev-list --all --count` / `git show --stat` confirms `d869d5f3696d96d378e1a49a82d668f17659aa87` is gone).
+
+
+4. **Push development and rotate the Docker token:** Security step.
+Push the cleaned branch:
+
+```bash
+git push -u origin development
+
+```
+
+Then **revoke/rotate** that Docker Hub Personal Access Token on Docker Hub—even a blocked push means treat the value as exposed.
+
+*Verification:* `git push` exits `0` without `GH013`.
+
+
+### If You Meant "Undo `git remote add origin`" or "Reset Local Commits"
+
+* **If `remote origin already exists` happened earlier** and you want to replace it: `git remote set-url origin [https://github.com/EmilioHulbert/youdemy.git](https://github.com/EmilioHulbert/youdemy.git)` (or `git remote remove origin`).
+* **If you want to roll back your local `development` branch** to before that commit (discarding local commit changes): `git reset --hard d869d5f3696d96d378e1a49a82d668f17659aa87~1`.
