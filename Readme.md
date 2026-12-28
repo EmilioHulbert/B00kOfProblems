@@ -32654,3 +32654,26 @@ This runs every minute — not instant, but simple and reliable.
 ---
 
 **My recommendation:** Use the **systemd path + service** (both files, both enabled). It's event-driven (instant, no polling) and survives reboots. Just make sure you create **both** `.service` and `.path` files, and enable the `.path` one.
+
+
+##removing --unless-stopped policy 
+To remove the unless-stopped restart policy from an existing Docker container, update its restart policy to no using the docker update command:
+bash
+docker update --restart=no <container_name_or_id>
+Use code with caution.
+
+Verify the Change
+
+You can confirm the policy was removed by inspecting the container's RestartPolicy configuration:
+bash
+docker inspect -f '{{ .HostConfig.RestartPolicy.Name }}' <container_name_or_id>
+Use code with caution.
+This should return no.
+
+Using Docker Compose
+
+If the container is managed by Docker Compose, running docker update is only temporary and will be overwritten the next time the service is recreated. Instead, edit your docker-compose.yml file to remove the restart: unless-stopped line (or change it to restart: "no"), then apply the change:
+bash
+docker compose up -d
+Use code with caution.
+If you'd like to update multiple containers at once or need help configuring a different restart policy (such as on-failure), let me know what you're aiming for.
