@@ -32480,3 +32480,177 @@ If you're working on a specific task, let me know:
 • Operating system (if using Windows Command Prompt or PowerShell instead)
 • Specific requirements (splitting large archives, excluding subfolders, or scripting automated backups)
 I can give you the exact command syntax for your setup.
+
+
+##systemfile change watcher
+The script works — it's deleting files one-by-one via HTTP API. The 403s are server-side permission issues on those specific files.
+
+For auto-chowning when files change, here's a robust solution:
+
+## Option 1: systemd Path + Service (recommended — "set and forget")
+
+Create two systemd unit files:
+
+**`/etc/systemd/system/filebrowser-chown.service`** — the actual chown:
+```ini
+[Unit]
+Description=Fix ownership on File Browser download directory
+
+[Service]
+Type=oneshot
+ExecStart=/bin/chown -R filebrowser:filebrowser /var/www/downloads
+```
+
+**`/etc/systemd/system/filebrowser-chown.path`** — watches for changes:
+```ini
+[Unit]
+Description=Watch /var/www/downloads for changes
+
+[Path]
+PathModified=/var/www/downloads
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Then enable both:
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now filebrowser-chown.path
+```
+
+This watches for any file modification in `/var/www/downloads` and runs `chown -R` automatically. No polling, no cron, instant response.
+
+---
+
+## Option 2: inotifywait watcher script (simpler, no systemd)
+
+**`/opt/scripts/chown-watch.sh`:**
+```bash
+#!/usr/bin/env bash
+set -uo pipefail
+
+WATCH_DIR="/var/www/downloads"
+OWNER="filebrowser:filebrowser"
+
+command -v inotifywait >/dev/null 2>&1 || {
+    echo "ERROR: inotifywait not found. Install: sudo apt install inotify-tools"
+    exit 1
+}
+
+echo "Watching $WATCH_DIR for changes (chown to $OWNER)..."
+
+inotifywait -m -r -e create -e modify -e moved_to -e delete "$WATCH_DIR" 2>/dev/null | while read -r _ _ _; do
+    chown -R "$OWNER" "$WATCH_DIR" 2>/dev/null
+done
+```
+
+Make it executable and run it in the background:
+```bash
+chmod +x /opt/scripts/chown-watch.sh
+nohup /opt/scripts/chown-watch.sh >/var/log/chown-watch.log 2>&1 &
+```
+
+---
+
+## Option 3: Cron (simplest, but not real-time)
+
+Add to root's crontab (`sudo crontab -e`):
+```bash
+* * * * * /bin/chown -R filebrowser:filebrowser /var/www/downloads
+```
+
+This runs every minute. Good enough for most cases, not instant.
+
+---
+
+**My recommendation:** Use **Option 1** (systemd path unit). It's event-driven (no polling), survives reboots, and is the standard Linux way to do this. The `inotifywait` script (Option 2) is a good fallback if systemd isn't available.
+You only created the `.service` file but not the `.path` file. The `.path` unit is what watches for changes — without it, nothing triggers automatically.
+
+Here's the complete fix. Create **both** files:
+
+### 1. Create both systemd unit files
+
+**`/etc/systemd/system/filebrowser-chown.service`** (the action):
+```ini
+[Unit]
+Description=Fix ownership on File Browser download directory
+
+[Service]
+Type=oneshot
+ExecStart=/bin/chown -R filebrowser:filebrowser /var/www/downloads
+```
+
+**`/etc/systemd/system/filebrowser-chown.path`** (the watcher):
+```ini
+[Unit]
+Description=Watch /var/www/downloads for changes
+
+[Path]
+PathModified=/var/www/downloads
+
+[Install]
+WantedBy=multi-user.target
+```
+
+### 2. Enable and start
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now filebrowser-chown.path
+sudo systemctl status filebrowser-chown.path
+```
+
+### 3. Verify it works
+```bash
+touch /var/www/downloads/testfile
+sleep 2
+ls -l /var/www/downloads/testfile
+# Should show filebrowser:filebrowser, not root:root
+```
+
+---
+
+### Simpler alternative: inotifywait script
+
+If systemd path units are too fussy, use this bash script instead:
+
+**`/opt/scripts/chown-watch.sh`:**
+```bash
+#!/usr/bin/env bash
+set -uo pipefail
+
+WATCH_DIR="/var/www/downloads"
+OWNER="filebrowser:filebrowser"
+
+command -v inotifywait >/dev/null 2>&1 || {
+    echo "Installing inotify-tools..."
+    apt-get update -qq && apt-get install -y -qq inotify-tools
+}
+
+echo "Watching $WATCH_DIR (chown to $OWNER)..."
+
+inotifywait -m -r -e create -e modify -e moved_to "$WATCH_DIR" 2>/dev/null | while read -r _ _ _; do
+    chown -R "$OWNER" "$WATCH_DIR" 2>/dev/null
+done
+```
+
+Run it:
+```bash
+chmod +x /opt/scripts/chown-watch.sh
+nohup /opt/scripts/chown-watch.sh >/var/log/chown-watch.log 2>&1 &
+```
+
+---
+
+### Simplest alternative: cron (every minute)
+
+Add to root's crontab (`sudo crontab -e`):
+```bash
+* * * * * /bin/chown -R filebrowser:filebrowser /var/www/downloads
+```
+
+This runs every minute — not instant, but simple and reliable.
+
+---
+
+**My recommendation:** Use the **systemd path + service** (both files, both enabled). It's event-driven (instant, no polling) and survives reboots. Just make sure you create **both** `.service` and `.path` files, and enable the `.path` one.
