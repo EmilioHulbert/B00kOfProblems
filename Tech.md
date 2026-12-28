@@ -32441,3 +32441,42 @@ Then **revoke/rotate** that Docker Hub Personal Access Token on Docker Hub—eve
 
 * **If `remote origin already exists` happened earlier** and you want to replace it: `git remote set-url origin [https://github.com/EmilioHulbert/youdemy.git](https://github.com/EmilioHulbert/youdemy.git)` (or `git remote remove origin`).
 * **If you want to roll back your local `development` branch** to before that commit (discarding local commit changes): `git reset --hard d869d5f3696d96d378e1a49a82d668f17659aa87~1`.
+
+#compressing file using commandline zip
+To compress a file on Linux or macOS, run zip archive_name.zip filename. [1] (https://www.networkworld.com/article/2104534/compressing-files-using-the-zip-command-on-linux.html), [2] (https://github.com/patarapolw/101-linux-commands-ebook/blob/main/ebook/en/content/054-the-zip-command.md)
+
+Common Usage Examples
+
+• Compress a single file. Specify the output archive name first, followed by the target file. [1] (https://github.com/patarapolw/101-linux-commands-ebook/blob/main/ebook/en/content/054-the-zip-command.md)
+bash
+zip backup.zip document.txt
+Use code with caution.
+• Compress multiple files. List all files separated by spaces. [1] (https://www.w3schools.com/bash/bash_zip.php)
+bash
+zip backup.zip file1.txt file2.jpg report.pdf
+Use code with caution.
+• Compress an entire directory. Use the -r (recursive) flag to include all subdirectories and contents. [1] (https://www.youtube.com/watch?v=MHMCrhCTTuc&t=15), [2] (https://www.w3schools.com/bash/bash_zip.php)
+bash
+zip -r folder_backup.zip my_folder/
+Use code with caution.
+
+Useful Flags
+
+• Maximum compression (-9). Compresses the file as small as possible at the cost of slower speed.bash
+zip -9 small.zip large_file.log
+Use code with caution.
+• Password protection (-e). Prompts you to enter and verify a password to encrypt the archive.bash
+zip -e secret.zip confidential.pdf
+Use code with caution.
+• Exclude specific files (-x). Skips matching files or patterns when zipping a directory.bash
+zip -r project.zip project_folder/ -x "*.git*"
+Use code with caution.
+• Delete original files (-m). Removes the source files from disk once they are safely added to the zip archive. [1] (https://www.youtube.com/watch?v=_6cZZU3aY_U), [2] (https://www.w3schools.com/bash/bash_zip.php), [3] (https://www.youtube.com/watch?v=MHMCrhCTTuc&t=15)
+bash
+zip -m archive.zip old_logs.txt
+Use code with caution.
+(Note: If you get a command not found error on Debian/Ubuntu, install the utility with sudo apt install zip.) [1] (https://askubuntu.com/questions/27349/how-do-i-compress-a-directory)
+If you're working on a specific task, let me know:
+• Operating system (if using Windows Command Prompt or PowerShell instead)
+• Specific requirements (splitting large archives, excluding subfolders, or scripting automated backups)
+I can give you the exact command syntax for your setup.
