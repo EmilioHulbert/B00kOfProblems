@@ -32677,3 +32677,42 @@ bash
 docker compose up -d
 Use code with caution.
 If you'd like to update multiple containers at once or need help configuring a different restart policy (such as on-failure), let me know what you're aiming for.
+
+##gpu provider companies
+https://cloud.vast.ai/serverless/
+https://www.kaggle.com/code/emiliohulbert/notebookdae88cec99/edit
+
+##Install ip a via apt
+To get the ip a (ip addr) command, install the iproute2 package. [1] (https://askubuntu.com/questions/1212555/what-apt-package-installs-ip-addr-command)
+Run the following commands in your terminal:
+bash
+sudo apt update && sudo apt install -y iproute2
+Use code with caution.
+(Note: If you are running inside a minimal Docker container as root, you can omit sudo.)
+Once installed, verify it works by running:
+bash
+ip a
+Use code with caution.
+If you are looking for legacy tools like ifconfig or netstat as well, let me know your Linux distribution or container setup and I can share the exact packages for those.
+
+##Force stop nginx after doing nginx command alone
+When you run nginx directly from the terminal, it launches a standalone master process outside of systemd or service, so service nginx stop won't track or stop it.
+To stop it cleanly, use Nginx's built-in signal flag:
+bash
+sudo nginx -s stop
+Use code with caution.
+(Use sudo nginx -s quit instead if you want it to finish serving active connections before shutting down).
+
+If that fails or gives a PID error
+
+If the PID file was overwritten or missing, kill the running processes directly and restart the managed service cleanly:
+1. Force-terminate all Nginx processes:bash
+sudo pkill -9 nginx
+Use code with caution.
+2. Verify nothing is still listening on ports 80 or 443:bash
+sudo ss -tulpn | grep nginx
+Use code with caution.
+3. Start it back up properly via the service manager (when ready):bash
+sudo systemctl start nginx
+Use code with caution.
+If you run into any PID file errors or port binding conflicts when restarting the service, share the terminal output and I can help troubleshoot it.
